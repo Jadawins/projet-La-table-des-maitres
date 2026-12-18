@@ -58,10 +58,13 @@ test('Rôdeur 1 → 2 : choix de deux langues dans une liste et réouverture de 
   await expect(abyssal).toBeChecked();
   await expect(sylvestre).toBeChecked();
 });
-test('Rôdeur existant : anciennes langues libres reprises comme choix cochés',async({page})=>{
-  const {id}=await seed(page,'rodeur',2);
+for(const [classId,level,choiceKey,values]of [
+  ['rodeur',2,'rangerLanguages',['  céleste  ','Langue des montagnes']],
+  ['roublard',1,'rogueLanguages',['Langue des montagnes']],
+])test('Langues existantes du '+classId+' : anciennes saisies libres reprises comme choix cochés',async({page})=>{
+  const {id}=await seed(page,classId,level);
   const saved=await(await page.request.get('/atelier/api/personnages/'+id)).json();
-  saved.character.classChoices.rangerLanguages=['  céleste  ','Langue des montagnes'];
+  saved.character.classChoices[choiceKey]=values;
   const response=await page.request.put('/atelier/api/personnages/'+id,{
     headers:{Origin:origin},data:{character:saved.character,revision:saved.revision}
   });
@@ -70,9 +73,10 @@ test('Rôdeur existant : anciennes langues libres reprises comme choix cochés',
   await expect(page.locator('[data-known-languages]')).toContainText('Langue des montagnes');
   await page.locator('a[href="#creation"]').click();
   await page.locator('[data-step="4"]').click();
-  await expect(page.locator('[data-class-free="rangerLanguages"]')).toHaveCount(0);
-  await expect(page.locator('[data-class-select="rangerLanguages"][data-class-value="  céleste  "]')).toBeChecked();
-  const legacy=page.locator('[data-class-select="rangerLanguages"][data-class-value="Langue des montagnes"]');
+  await expect(page.locator('[data-class-free="'+choiceKey+'"]')).toHaveCount(0);
+  for(const value of values)
+    await expect(page.locator('[data-class-select="'+choiceKey+'"][data-class-value="'+value+'"]')).toBeChecked();
+  const legacy=page.locator('[data-class-select="'+choiceKey+'"][data-class-value="Langue des montagnes"]');
   await expect(legacy).toBeChecked();
   await expect(legacy.locator('..')).not.toContainText('choix à retirer');
 });

@@ -20,15 +20,20 @@ const CLASS_LANGUAGE_NAMES = [
   'Abyssal', 'Céleste', 'Druidique', 'Infernal', 'Argot des voleurs',
   'Primordial', 'Profond', 'Sylvestre', 'Commun des profondeurs',
 ];
-const languageKey = value => String(value).trim().normalize('NFD')
-  .replace(/\p{Diacritic}/gu, '').toLowerCase();
+const languageKey = value => {
+  const normalized = String(value).trim().normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '').toLowerCase();
+  return normalized === 'jargon des voleurs' ? 'argot des voleurs' : normalized;
+};
 
-export function rangerLanguageOptions(state, catalogue) {
-  const selected = state.classChoices?.rangerLanguages ?? [];
+export function classLanguageOptions(state, catalogue, choiceKey) {
+  const selected = state.classChoices?.[choiceKey] ?? [];
   const alreadyKnown = [
     ...startingLanguageNames(state),
     ...(catalogue.species.find(row => row.id === state.speciesId)?.langues ?? []),
     ...(catalogue.backgrounds.find(row => row.id === state.backgroundId)?.langues ?? []),
+    ...(state.classId === 'roublard' ? ['Argot des voleurs'] : []),
+    ...(state.classId === 'druide' ? ['Druidique'] : []),
     ...(state.details?.languages ?? '').split(/[,;\n·]+/),
   ].map(languageKey);
   const selectedKeys = selected.map(languageKey);

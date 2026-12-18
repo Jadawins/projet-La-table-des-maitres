@@ -4,7 +4,7 @@ import {featGrantSpells} from './feat-effects.mjs';
 import {classMagic} from './class-magic.mjs';
 import {extraClassChoices,extraClassResources,extraClassGrants,extraClassErrors,wizardSpellbook} from './extra-classes.mjs';
 import {primalProfiles,selectedPrimalProfile} from './beast-companion.mjs';
-import {rangerLanguageOptions} from './language-rules.mjs';
+import {classLanguageOptions} from './language-rules.mjs';
 const key=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const canonical=(name,c)=>c.skills.find(s=>key(s.nom)===key(name)||key(name)==='intuition'&&key(s.nom)==='perspicacite')?.nom||name;
 export const supportedClasses=['clerc','barbare','rodeur','barde','druide','guerrier','paladin','roublard','moine','magicien','ensorceleur','occultiste'];
@@ -43,7 +43,7 @@ export function classChoiceSpecs(state,c){
   const cls=c.classes.find(x=>x.id===state.classId),base=cls?.niveaux?.[0]||{},sub=subFor(state,c),specs=[];
   const options=names=>names.map(n=>({id:canonical(n,c),nom:canonical(n,c)}));
   const add=(id,nom,count,opts,level=1,extra={})=>{if(state.level>=level)specs.push({key:id,nom,count,options:opts,level,...extra});};
-  const languages=(id,nom,count,level)=>add(id,nom,count,[],level,{kind:'names'});
+  const languages=(id,nom,count,level)=>add(id,nom,count,classLanguageOptions(state,c,id),level,{language:true});
   if(state.classId==='paladin'){
     add('weaponMasteries','Vos bottes d’armes',2,weaponOptions(state,c));
     add('combatStyle','Votre style de combat',1,[...c.feats.filter(f=>f.id.startsWith('style_')).map(f=>({id:f.id,nom:f.nom,description:f.effets.map(e=>e.valeur).join(' · ')})),{id:'divine',nom:'Combattant divin',description:'Deux sorts mineurs de Clerc, par le Charisme.'}],2);
@@ -72,7 +72,7 @@ export function classChoiceSpecs(state,c){
     add('combatStyle','Votre style de combat',1,[...c.feats.filter(f=>f.id.startsWith('style_')).map(f=>({id:f.id,nom:f.nom,description:f.description})),{id:'natural',nom:'Combattant naturel',description:'Deux sorts mineurs de Druide, par la Sagesse.'}],2);
     add('expertise2','Expertise · niveau 2',1,options(skillNames(state,c,2)),2);
     add('expertise9','Expertises supplémentaires · niveau 9',2,options(skillNames(state,c,9).filter(n=>!picked(state,'expertise2').includes(n))),9);
-    add('rangerLanguages','Langues d’Éclaireur naturel',2,rangerLanguageOptions(state,c),2,{
+    add('rangerLanguages','Langues d’Éclaireur naturel',2,classLanguageOptions(state,c,'rangerLanguages'),2,{
       language:true,
       description:'Choisissez deux langues supplémentaires, courantes ou rares. Les deux langues de départ se choisissent dans les origines.'
     });
