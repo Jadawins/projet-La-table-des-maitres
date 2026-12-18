@@ -35,6 +35,47 @@ async function completeNewClass(page){
   await expect(page.getByRole('heading',{name:'Vérifier la montée de niveau'})).toBeVisible();
   await page.getByRole('button',{name:'Valider la montée de niveau'}).click();await expect(page.locator('.sheet-save-status')).toContainText('Enregistré dans votre compte');
 }
+test('Rôdeur 1 → 2 : choix de deux langues dans une liste et réouverture de la fiche',async({page})=>{
+  const {id}=await seed(page,'rodeur',1);
+  await begin(page,'rodeur');
+  await expect(page.locator('[data-class-free="rangerLanguages"]')).toHaveCount(0);
+  const abyssal=page.locator('[data-class-select="rangerLanguages"][data-class-value="Abyssal"]');
+  const sylvestre=page.locator('[data-class-select="rangerLanguages"][data-class-value="Sylvestre"]');
+  await expect(abyssal).toBeVisible();
+  await expect(sylvestre).toBeVisible();
+  await abyssal.check();
+  await sylvestre.check();
+  await expect(page.locator('[data-class-select="rangerLanguages"]:not(:checked)').first()).toBeDisabled();
+  await completeNewClass(page);
+  const saved=await(await page.request.get('/atelier/api/personnages/'+id)).json();
+  expect(saved.status).toBe('ready');
+  expect(saved.character.classChoices.rangerLanguages).toEqual(['Abyssal','Sylvestre']);
+  await page.reload();
+  await expect(page.locator('[data-known-languages]')).toContainText('Abyssal');
+  await expect(page.locator('[data-known-languages]')).toContainText('Sylvestre');
+  await page.locator('a[href="#creation"]').click();
+  await page.locator('[data-step="4"]').click();
+  await expect(abyssal).toBeChecked();
+  await expect(sylvestre).toBeChecked();
+});
+test('Rôdeur existant : anciennes langues libres reprises comme choix cochés',async({page})=>{
+  const {id}=await seed(page,'rodeur',2);
+  const saved=await(await page.request.get('/atelier/api/personnages/'+id)).json();
+  saved.character.classChoices.rangerLanguages=['  céleste  ','Langue des montagnes'];
+  const response=await page.request.put('/atelier/api/personnages/'+id,{
+    headers:{Origin:origin},data:{character:saved.character,revision:saved.revision}
+  });
+  expect(response.status()).toBe(200);
+  await page.goto('/atelier/#ouvrir/'+id);
+  await expect(page.locator('[data-known-languages]')).toContainText('Langue des montagnes');
+  await page.locator('a[href="#creation"]').click();
+  await page.locator('[data-step="4"]').click();
+  await expect(page.locator('[data-class-free="rangerLanguages"]')).toHaveCount(0);
+  await expect(page.locator('[data-class-select="rangerLanguages"][data-class-value="  céleste  "]')).toBeChecked();
+  const legacy=page.locator('[data-class-select="rangerLanguages"][data-class-value="Langue des montagnes"]');
+  await expect(legacy).toBeChecked();
+  await expect(legacy.locator('..')).not.toContainText('choix à retirer');
+});
 test('Montée 3 → 4 avec dés physiques, sauvegarde finale et autre appareil',async({page,browser,auth},info)=>{
   const {id,character}=await seed(page,'barbare',3,true);await begin(page,'barbare');
   await expect(page.locator('#hp-mode')).toBeDisabled();await expect(page.locator('[data-hp-level="2"]')).toHaveCount(0);

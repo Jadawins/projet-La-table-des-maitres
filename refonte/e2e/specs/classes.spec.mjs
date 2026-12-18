@@ -64,7 +64,7 @@ const previousLevels=id=>id==='guerrier'?[1,3,6,7,10,14,20]:[1,3,6,10,20];
 for(const id of classes)for(const sub of c.subclasses.filter(s=>s.classe_parente===id))for(const level of Array.from({length:20},(_,i)=>i+1)){
   test(`${id} · ${sub.nom} · niveau ${level}${level===20?' @quick':''}${previousLevels(id).includes(level)?'':' @complement'}`,async({page,browser,auth})=>{
     if(id==='magicien')test.setTimeout(240000);
-    const s=classFixture(c,id,level,sub.id);s.name=`E2E ${sub.id} ${level}`;
+    const s=classFixture(c,id,level,sub.id,{startingLanguages:['elfique','nain']});s.name=`E2E ${sub.id} ${level}`;
     await build(page,s);await assertNumbers(page,s);
     const href=await saveAndLocate(page,s.name);
     await page.reload();await expect(page.locator('.sheet-hero h1')).toHaveText(s.name);

@@ -4,6 +4,7 @@ import {featGrantSpells} from './feat-effects.mjs';
 import {classMagic} from './class-magic.mjs';
 import {extraClassChoices,extraClassResources,extraClassGrants,extraClassErrors,wizardSpellbook} from './extra-classes.mjs';
 import {primalProfiles,selectedPrimalProfile} from './beast-companion.mjs';
+import {rangerLanguageOptions} from './language-rules.mjs';
 const key=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const canonical=(name,c)=>c.skills.find(s=>key(s.nom)===key(name)||key(name)==='intuition'&&key(s.nom)==='perspicacite')?.nom||name;
 export const supportedClasses=['clerc','barbare','rodeur','barde','druide','guerrier','paladin','roublard','moine','magicien','ensorceleur','occultiste'];
@@ -71,7 +72,10 @@ export function classChoiceSpecs(state,c){
     add('combatStyle','Votre style de combat',1,[...c.feats.filter(f=>f.id.startsWith('style_')).map(f=>({id:f.id,nom:f.nom,description:f.description})),{id:'natural',nom:'Combattant naturel',description:'Deux sorts mineurs de Druide, par la Sagesse.'}],2);
     add('expertise2','Expertise · niveau 2',1,options(skillNames(state,c,2)),2);
     add('expertise9','Expertises supplémentaires · niveau 9',2,options(skillNames(state,c,9).filter(n=>!picked(state,'expertise2').includes(n))),9);
-    languages('rangerLanguages','Langues d’Éclaireur naturel',2,2);
+    add('rangerLanguages','Langues d’Éclaireur naturel',2,rangerLanguageOptions(state,c),2,{
+      language:true,
+      description:'Choisissez deux langues supplémentaires, courantes ou rares. Les deux langues de départ se choisissent dans les origines.'
+    });
     if(sub?.id==='rodeur_chasseur')for(const [level,id,nom]of [[3,'hunter3','Proie du chasseur'],[7,'hunter7','Tactiques défensives']])add(id,nom,1,(sub.niveaux[level].capacites.find(f=>f.nom===nom)?.options||[]).map(o=>({id:o.nom,nom:o.nom,description:o.description})),level,{description:'Option remplaçable à chaque Repos court ou long.'});
     if(sub?.id==='rodeur_vagabond_feerique')add('feySkill','Compétence de Charme d’outremonde',1,options(['Tromperie','Représentation','Persuasion'].filter(n=>!skillNames({...state,classChoices:{...state.classChoices,feySkill:[]}},c,3).some(k=>key(k)===key(n)))),3);
     if(sub?.id==='rodeur_traqueur_tenebres'&&state.level>=7&&selectedLevelFeats(state,c).some(r=>r.level<=7&&r.feat.id==='resilient'&&r.choice.featAbility==='SAG'))add('ironMind','Esprit de fer · SAG déjà maîtrisée',1,options(['INT','CHA']),7);
@@ -302,7 +306,7 @@ export function classChoiceEffects(state,c){
   if(state.classId==='moine'&&!state._secondaryClass)for(const id of picked(state,'monkTool')){const tool=toolOptions(c).find(t=>t.id===id);if(tool)tools.push(tool.name);}
   const cls=c.classes.find(x=>x.id===state.classId);
   if(Array.isArray(cls?.niveaux?.[0]?.maitrises_outils))for(const id of cls.niveaux[0].maitrises_outils)tools.push(c.tools.find(t=>key(t.id)===key(id)||key(id).includes('herboriste')&&key(t.nom).includes('herboriste'))?.nom||id.replaceAll('_',' '));
-  for(const spec of specs.filter(s=>s.kind==='names'&&/Languages$/.test(s.key)))languages.push(...picked(state,spec.key));
+  for(const spec of specs.filter(s=>s.language||s.kind==='names'&&/Languages$/.test(s.key)))languages.push(...picked(state,spec.key));
   if(state.classId==='druide')languages.push('Druidique');
   const forms=state.classId==='druide'?picked(state,'shapes').map(id=>shapePool(state,c).find(f=>f.slug===id)).filter(Boolean):[];
   const companion=selectedPrimalProfile(state,c);

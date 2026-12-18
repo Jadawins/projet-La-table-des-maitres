@@ -14,6 +14,39 @@ export const STARTING_LANGUAGES = Object.freeze({
 export const STARTING_LANGUAGE_COUNT = 2;
 export const STARTING_LANGUAGE_PROMPT = 'Choisissez deux langues de départ en plus du commun.';
 
+// PHB 2024 / SRD 5.2.1, tables des langues courantes et rares.
+const CLASS_LANGUAGE_NAMES = [
+  ...Object.values(STARTING_LANGUAGES),
+  'Abyssal', 'Céleste', 'Druidique', 'Infernal', 'Argot des voleurs',
+  'Primordial', 'Profond', 'Sylvestre', 'Commun des profondeurs',
+];
+const languageKey = value => String(value).trim().normalize('NFD')
+  .replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+export function rangerLanguageOptions(state, catalogue) {
+  const selected = state.classChoices?.rangerLanguages ?? [];
+  const alreadyKnown = [
+    ...startingLanguageNames(state),
+    ...(catalogue.species.find(row => row.id === state.speciesId)?.langues ?? []),
+    ...(catalogue.backgrounds.find(row => row.id === state.backgroundId)?.langues ?? []),
+    ...(state.details?.languages ?? '').split(/[,;\n·]+/),
+  ].map(languageKey);
+  const selectedKeys = selected.map(languageKey);
+  const options = CLASS_LANGUAGE_NAMES
+    .filter(name => !alreadyKnown.includes(languageKey(name)) || selectedKeys.includes(languageKey(name)))
+    .map(name => {
+      // Keep the stored spelling as the value so older sheets round-trip intact.
+      const previous = selected.find(value => languageKey(value) === languageKey(name));
+      return {id: previous ?? name, nom: name};
+    });
+  for (const value of selected) {
+    if (!options.some(option => option.id === value)) {
+      options.push({id:value, nom:value, description:'Langue déjà enregistrée sur cette fiche.'});
+    }
+  }
+  return options;
+}
+
 export function validateStartingLanguages(values) {
   if (!Array.isArray(values) || values.length > STARTING_LANGUAGE_COUNT ||
       values.some(id => typeof id !== 'string' || !Object.hasOwn(STARTING_LANGUAGES, id)) ||
