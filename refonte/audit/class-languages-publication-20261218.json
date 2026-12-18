@@ -1,0 +1,57 @@
+{
+  "status": "deployed",
+  "release": "20261218T083453Z",
+  "previous": "20261218T082608Z",
+  "codeCommit": "ca811c38fc451442a40d19934a05d80be18737b9",
+  "reviewedClasses": 12,
+  "reviewedSubclasses": 48,
+  "completedAt": "2026-12-18T08:35:58.845Z",
+  "backup": "/root/backups/myrpgtable-persistence-20261218T083453Z",
+  "rollback": "/root/backups/myrpgtable-persistence-20261218T083453Z/rollback.sh",
+  "backupSha256": "a4cdb5ff529e2264b52e02b9e6783d30df3079721c4c9ba6991d973d5cc04989",
+  "archiveSha256": "9dbdb0425a15c4e896c968bc31483664b3472c2a51669b1787420591cf0be7fe",
+  "files": {
+    "atelier/class-profiles.mjs": "06eb771b13a22abc7e75eedee101704738ca3105c965b863b63900c21a61471d",
+    "atelier/language-rules.mjs": "669251572cfd78cfade1e22c35bc429d5e0281a4978a0d27527d39b7f67ef079"
+  },
+  "unitTests": {
+    "passed": 498,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browserJourneys": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "checks": {
+    "ranger": {
+      "before": "passed",
+      "after": "passed",
+      "checks": 15,
+      "actualRangers": 1,
+      "actualRogues": 0
+    },
+    "startingLanguages": {
+      "before": "passed",
+      "after": "passed",
+      "checks": 7
+    }
+  },
+  "realDataUnchanged": true,
+  "realFingerprints": {
+    "personnages_refonte": {
+      "count": 9,
+      "sha256": "5ccdb3a860fe893d27c4d25260cf973bbcf2035a0570d9ec6a7919431aae6839"
+    },
+    "regles_catalogues": {
+      "count": 5,
+      "sha256": "7d38453652b34f5cbd3bf5481d8842cfc6be9dda203f45eb20bd75ee2f5bff39"
+    }
+  },
+  "service": {
+    "status": "online",
+    "restarts": 0
+  }
+}
